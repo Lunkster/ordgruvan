@@ -5,7 +5,7 @@ returns int language sql immutable set search_path = '' as $$
     else (1 + (char_length(ord) - 4) * (char_length(ord) - 3) / 2) * (case when guld then 2 else 1 end) end
 $$;
 
--- Rundans speltid är 120 s. Servern godtar ord fram till 135 s efter start (nätfördröjning).
+-- Rundans speltid är 180 s. Servern godtar ord fram till 195 s efter start (nätfördröjning).
 create or replace function ordgruvan.ny_spelare(p_namn text, p_pin text)
 returns bigint language plpgsql security definer set search_path = '' as $$
 declare v_id bigint;
@@ -47,8 +47,8 @@ begin
   select * into r from ordgruvan.runda where spelare_id = p_spelare and plan = p_plan for update;
   if not found then raise exception 'Rundan finns inte'; end if;
   if r.avslutad is not null then raise exception 'Rundan är redan avslutad'; end if;
-  if now() > r.startad + interval '135 seconds' then
-    update ordgruvan.runda set avslutad = r.startad + interval '120 seconds'
+  if now() > r.startad + interval '195 seconds' then
+    update ordgruvan.runda set avslutad = r.startad + interval '180 seconds'
     where spelare_id = p_spelare and plan = p_plan;
     return;
   end if;

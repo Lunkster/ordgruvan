@@ -10,6 +10,18 @@ W = dict(a=9.4,b=1.5,d=4.5,e=10.1,f=2.0,g=2.9,h=2.1,i=5.8,j=0.6,k=3.1,l=5.3,m=3.
 LET, WT = list(W), list(W.values())
 VOW = set('aeiouyåäö')
 NB = [[j for j in range(16) if j != i and abs(j//4-i//4) <= 1 and abs(j%4-i%4) <= 1] for i in range(16)]
+# balans (v0.2.0): varje 2x2-ruta har 1–2 vokaler, varje konsonant har en vokalgranne
+# och samma bokstav står aldrig bredvid sig själv
+WIN = [[r*4+c, r*4+c+1, r*4+c+4, r*4+c+5] for r in range(3) for c in range(3)]
+def balanced(b):
+    v = [c in VOW for c in b]
+    if any(not 1 <= sum(v[i] for i in w) <= 2 for w in WIN): return False
+    if any(not v[i] and not any(v[j] for j in NB[i]) for i in range(16)): return False
+    return not any(b[i] == b[j] for i in range(16) for j in NB[i])
+def arrange(b, r):
+    for _ in range(400):
+        r.shuffle(b)
+        if balanced(b): return b
 def solve(b):
     found = {}
     def dfs(i, s, used, path):
@@ -30,6 +42,7 @@ def make(seed):
         if not 5 <= v <= 7: continue
         if any(b.count(c) > (3 if c in 'ae' else 2) for c in set(b)): continue
         if b.count('c') + b.count('x') + b.count('j') + b.count('y') > 1: continue
+        if not arrange(b, r): continue
         f = solve(b)
         if len(f) < 40 or max(map(len, f)) < 7: continue
         # yellow cell: used by 15–45% of words, prefer consonants

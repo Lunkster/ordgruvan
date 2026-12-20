@@ -6,7 +6,7 @@
 <title>Ordgruvan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.1.0">
+<link rel="stylesheet" href="style.css?v=0.2.0">
 </head>
 <body>
 <header><div class="in"><h1>Ordgruvan</h1><small id="who"></small></div></header>
@@ -32,7 +32,7 @@
     <div class="hero card">
       <div class="big" id="nextTitle">Plan 1</div>
       <div class="mini" id="mini"></div>
-      <p class="mute" style="margin:0">Dra fingret mellan bokstäver som sitter bredvid varandra, även diagonalt. Varje ruta kan bara användas en gång per ord. Orden måste ha minst 4 bokstäver: 4 bokstäver ger 1 poäng, 5 ger 2, 6 ger 4, 7 ger 7, 8 ger 11 och så vidare. Ord som går genom <b style="color:var(--goldd)">guldrutan</b> ger dubbelt. Du har 2 minuter på dig.</p>
+      <p class="mute" style="margin:0">Dra fingret mellan bokstäver som sitter bredvid varandra, även diagonalt. Varje ruta kan bara användas en gång per ord. Orden måste ha minst 4 bokstäver: 4 bokstäver ger 1 poäng, 5 ger 2, 6 ger 4, 7 ger 7, 8 ger 11 och så vidare. Ord som går genom <b style="color:var(--goldd)">guldrutan</b> ger dubbelt. Du har 3 minuter på dig. Rundan börjar när du trycker på Starta.</p>
       <div class="row"><button id="play" disabled>Spela plan 1</button><button class="alt" id="byt">Byt spelare</button></div>
       <p class="err" id="startErr"></p>
       <p class="mute" id="loadMsg" style="margin:0;font-size:14px">Laddar ordlistan…</p>
@@ -46,11 +46,15 @@
       <h2>Din statistik</h2>
       <div class="stats" id="myStats"></div>
     </div>
+    <div class="card" style="grid-column:1/-1">
+      <h2>Din utveckling</h2>
+      <div id="chart"></div>
+    </div>
   </section>
 
   <section id="game" class="hide">
     <div class="top">
-      <div><small id="gBoard">Plan 1</small><div id="timer">2:00</div></div>
+      <div><small id="gBoard">Plan 1</small><div id="timer">3:00</div></div>
       <div><small>Poäng</small><div id="score">0</div></div>
     </div>
     <div id="word" aria-live="polite"></div>
@@ -72,8 +76,8 @@
     <div class="card"><h2 id="rMineH">Dina ord</h2><div id="rMine" class="row" style="gap:6px"></div></div>
     <div class="card"><h2>Ord du missade</h2><div id="rMissed" class="row" style="gap:6px"></div><p class="mute" id="rMissedMore" style="font-size:14px"></p></div>
   </section>
-  <div class="ver">Ordgruvan v0.1.0</div>
+  <div class="ver">Ordgruvan v0.2.0</div>
 </main>
-<script type="module" src="app.js?v=0.1.0"></script>
+<script type="module" src="app.js?v=0.2.0"></script>
 </body>
 </html>

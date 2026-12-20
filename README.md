@@ -1,6 +1,6 @@
 # Ordgruvan
 
-Svenskt ordspel för familjen: dra fingret över 4×4 bokstäver och hitta så många ord du kan på 2 minuter.
+Svenskt ordspel för familjen: dra fingret över 4×4 bokstäver och hitta så många ord du kan på 3 minuter.
 
 - Ord med minst 4 bokstäver, rutorna måste sitta bredvid varandra (även diagonalt), varje ruta en gång per ord.
 - Poäng: 4 bokstäver 1, 5 → 2, 6 → 4, 7 → 7, 8 → 11, 9 → 16 … Ord genom guldrutan ger dubbelt.
@@ -27,3 +27,5 @@ python3 verktyg/planer.py ord_alla.txt 10000 data/planer.json data/ordlista.txt
 ```
 
 Planerna är deterministiska (samma frö per plannummer), men ändras ordlistan ändras planerna.
+
+Balans (v0.2.0): varje 2×2-ruta har 1–2 vokaler, varje konsonant har minst en vokal bredvid sig och samma bokstav står aldrig bredvid sig själv. Varje plan har minst 40 ord och ett ord på minst 7 bokstäver.

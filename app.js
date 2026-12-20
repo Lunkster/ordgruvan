@@ -2,8 +2,8 @@
 const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet ligger i databasen
 const SCHEMA = 'ordgruvan';
-const VER = '0.1.0';
-const SECS = 120;
+const VER = '0.2.0';
+const SECS = 180;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,6 +40,7 @@ let me = minns() || null;      // { id, namn, pin }
 let mine = [];                 // mina rundor från v_runda
 let top = [];                  // v_topplista
 let G = null;                  // pågående runda
+let READY = null;              // plannummer som väntar på startknappen
 let lbTab = 'totalpoang';
 
 /* ---------- ordlista och planer ---------- */
@@ -93,6 +94,7 @@ function renderStart() {
   const s = top.find(r => r.spelare_id === me.id) || {};
   $('myStats').innerHTML = [['Spelade planer', s.planer || 0], ['Totalpoäng', s.totalpoang || 0], ['Snitt', s.snitt || 0], ['Bästa runda', s.basta_runda || 0], ['Flest ord', s.flest_ord || 0]]
     .map(([k, v]) => `<div><b>${tal(v)}</b><span>${k}</span></div>`).join('') + `<div><b>${esc((s.langsta_ord || '–').toUpperCase())}</b><span>Längsta ord</span></div>`;
+  renderChart();
   $('tabs').innerHTML = TABS.map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === lbTab}">${t}</button>`).join('');
   const rows = top.filter(r => r.planer > 0);
   const k = lbTab;
@@ -100,6 +102,26 @@ function renderStart() {
   const val = r => k === 'langsta_ord' ? `${esc((r.langsta_ord || '').toUpperCase())}<small>${(r.langsta_ord || '').length} bokstäver</small>` : `${tal(r[k])}<small>${tal(r.planer)} ${r.planer === 1 ? "plan" : "planer"}</small>`;
   $('lb').innerHTML = rows.length ? rows.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(r.namn)}</span><span class="v">${val(r)}</span></li>`).join('')
     : '<li class="mute">Ingen har spelat än. Bli först!</li>';
+}
+// Utvecklingen: en punkt per spelad plan (i den ordning de spelades) och glidande medel över de senaste MA planerna
+const MA = 5;
+function renderChart() {
+  const r = mine.filter(x => x.klar).sort((a, b) => a.startad < b.startad ? -1 : 1).map(x => x.poang);
+  const el = $('chart');
+  if (r.length < 2) { el.innerHTML = `<p class="mute" style="margin:0">Grafen visas när du har spelat minst två planer.</p>`; return }
+  const avg = r.map((_, i) => { const w = r.slice(Math.max(0, i - MA + 1), i + 1); return w.reduce((a, b) => a + b, 0) / w.length });
+  const W = 640, H = 220, L = 34, R = 10, T = 10, B = 26;
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => Math.max(...r) / s <= 5) || 1000;
+  const ymax = Math.max(step, Math.ceil(Math.max(...r) / step) * step);
+  const x = i => L + (r.length === 1 ? 0 : i * (W - L - R) / (r.length - 1)), y = v => T + (1 - v / ymax) * (H - T - B);
+  let g = '';
+  for (let v = 0; v <= ymax; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${tal(v)}</text>`;
+  const xs = Math.max(1, Math.ceil(r.length / 8));
+  for (let i = 0; i < r.length; i += xs) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${i + 1}</text>`;
+  const dots = r.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${r.length > 60 ? 2.5 : 4}" class="pt"><title>Runda ${i + 1}: ${tal(v)} poäng</title></circle>`).join('');
+  const line = `<polyline class="ma" points="${avg.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Poäng per spelad plan">${g}${dots}${line}</svg>
+    <div class="leg"><span><i class="pt"></i>Poäng per plan</span><span><i class="ma"></i>Snitt av de senaste ${MA} planerna</span></div>`;
 }
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button')?.dataset.t; if (t) { lbTab = t; renderStart() } });
 
@@ -150,15 +172,31 @@ async function enter() {
 }
 
 /* ---------- spelet ---------- */
-async function startGame(resume) {
+// Visar planen med dolda bokstäver och en startknapp. Rundan startar först när man trycker.
+function ready() {
   $('startErr').textContent = '';
-  const n = resume ? resume.n : nextBoard();
+  const n = nextBoard();
+  if (!BOARDS || n > 10000) return;
+  const gold = BOARDS[n - 1][1];
+  G = null; READY = n;
+  show('game');
+  $('gBoard').textContent = 'Plan ' + tal(n);
+  $('timer').textContent = fmt(SECS); $('timer').classList.remove('low');
+  $('score').textContent = '0'; $('found').innerHTML = ''; $('word').textContent = ''; $('word').className = '';
+  $('grid').innerHTML = [...Array(16)].map((_, i) => `<div class="c dold${i === gold ? ' g' : ''}" data-i="${i}"></div>`).join('') + '<svg></svg>'
+    + `<div class="go"><button id="goBtn">Starta</button><button class="alt" id="goBack">Tillbaka</button><p class="err" id="goErr"></p></div>`;
+  $('goBtn').onclick = () => startGame();
+  $('goBack').onclick = () => { READY = null; show('start'); renderStart() };
+}
+async function startGame(resume) {
+  const n = resume ? resume.n : READY;
   if (!resume) {
-    $('play').disabled = true;
+    $('goBtn').disabled = true;
     try { await rpc('starta_runda', { p_spelare: me.id, p_pin: me.pin, p_plan: n }) }
-    catch (e) { $('play').disabled = false; $('startErr').textContent = e.message; try { await refresh() } catch { } renderStart(); return }
+    catch (e) { $('goBtn').disabled = false; $('goErr').textContent = e.message; try { await refresh() } catch { } return }
     mine.push({ plan: n, klar: false, ord: [], guldord: [] });
   }
+  READY = null;
   const [letters, gold] = BOARDS[n - 1];
   G = { n, letters: [...letters], gold, path: [], endAt: resume ? resume.endAt : Date.now() + SECS * 1000, found: [] };
   if (resume) G.found = resume.ord.map(w => ({ w, g: resume.guldord.includes(w), p: pts(w, resume.guldord.includes(w)) }));
@@ -174,11 +212,14 @@ function renderFound() {
 function tick() {
   if (!G) return;
   const left = Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000));
-  $('timer').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  $('timer').textContent = fmt(left);
   $('timer').classList.toggle('low', left <= 15);
   if (left <= 0) return endGame();
   setTimeout(tick, 250);
 }
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+// kort vibration när ett ord hittas (fungerar i Android-webbläsare, inte i Safari på iPhone)
+const buzz = p => { try { navigator.vibrate?.(p) } catch { } };
 const cur = () => G.path.map(i => G.letters[i]).join('');
 function drawPath() {
   const cells = $('grid').querySelectorAll('.c');
@@ -220,11 +261,12 @@ function submit() {
   if (!DICT.has(w)) return flash(w + ': inget ord', 'bad');
   const had = G.found.find(f => f.w === w);
   if (had) {
-    if (gold && !had.g) { had.g = true; had.p = pts(w, true); renderFound(); queueSave(); return flash(`${w} guld! +${had.p / 2}`, 'good') }
+    if (gold && !had.g) { had.g = true; had.p = pts(w, true); buzz([40, 60, 40]); renderFound(); queueSave(); return flash(`${w} guld! +${had.p / 2}`, 'good') }
     return flash(w + ': redan tagen', 'dup');
   }
   const p = pts(w, gold);
   G.found.push({ w, p, g: gold });
+  buzz(gold ? [40, 60, 40] : 40);
   renderFound(); queueSave();
   flash(`${w} +${p}`, 'good');
 }
@@ -282,8 +324,8 @@ async function renderOthers(n) {
     + (rows.length < 2 ? '<li class="mute">Ingen annan har spelat den här planen än. När någon gör det syns deras resultat här.</li>' : '');
 }
 
-$('play').onclick = () => startGame();
-$('again').onclick = () => { show('start'); renderStart(); startGame() };
+$('play').onclick = () => ready();
+$('again').onclick = () => ready();
 $('home').onclick = () => { show('start'); renderStart() };
 
 /* ---------- start ---------- */
