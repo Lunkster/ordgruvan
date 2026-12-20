@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ordgruvan – attrapp</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>
+// Attrapp: fångar alla anrop till Supabase och svarar från minnet. Rör aldrig databasen.
+(() => {
+  const real = window.fetch.bind(window);
+  const db = { spelare: [], runda: [] };
+  const base = len => { const n = len - 4; return 1 + n * (n + 1) / 2 };
+  const vr = r => { const s = db.spelare.find(p => p.id === r.spelare_id); const klar = !!r.avslutad;
+    return { spelare_id: r.spelare_id, namn: s.namn, plan: r.plan, startad: r.startad, klar, antal_ord: r.ord.length,
+      poang: r.ord.reduce((a, w) => a + base(w.length) * (r.guldord.includes(w) ? 2 : 1), 0),
+      langsta_ord: r.ord.slice().sort((a, b) => b.length - a.length)[0] || null, ord: r.ord, guldord: r.guldord } };
+  const ok = b => new Response(JSON.stringify(b), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const bad = m => new Response(JSON.stringify({ message: m }), { status: 400 });
+  window.__db = db;
+  window.fetch = async (url, opt = {}) => {
+    url = String(url);
+    if (!url.includes('supabase.co')) return real(url, opt);
+    const u = new URL(url), path = u.pathname.replace('/rest/v1/', '');
+    const a = opt.body ? JSON.parse(opt.body) : {};
+    const pinOk = () => db.spelare.find(p => p.id === a.p_spelare)?.pin === a.p_pin;
+    if (path === 'rpc/ny_spelare') { if (db.spelare.some(p => p.namn.toLowerCase() === a.p_namn.toLowerCase())) return bad('Namnet är upptaget'); const id = db.spelare.length + 1; db.spelare.push({ id, namn: a.p_namn, pin: a.p_pin }); return ok(id) }
+    if (path === 'rpc/kolla_pin') return ok(pinOk());
+    if (path === 'rpc/starta_runda') { if (!pinOk()) return bad('Fel PIN'); if (db.runda.some(r => r.spelare_id === a.p_spelare && r.plan === a.p_plan)) return bad('Planen är redan spelad'); db.runda.push({ spelare_id: a.p_spelare, plan: a.p_plan, startad: new Date().toISOString(), avslutad: null, ord: [], guldord: [] }); return ok(new Date().toISOString()) }
+    if (path === 'rpc/spara_runda') { if (!pinOk()) return bad('Fel PIN'); const r = db.runda.find(r => r.spelare_id === a.p_spelare && r.plan === a.p_plan); if (r.avslutad) return bad('Rundan är redan avslutad'); r.ord = a.p_ord; r.guldord = a.p_guldord; if (a.p_klar) r.avslutad = new Date().toISOString(); return ok(null) }
+    if (path === 'v_topplista') return ok(db.spelare.map(s => { const rs = db.runda.filter(r => r.spelare_id === s.id && r.avslutad).map(vr);
+      return { spelare_id: s.id, namn: s.namn, planer: rs.length, totalpoang: rs.reduce((x, r) => x + r.poang, 0), snitt: rs.length ? Math.round(rs.reduce((x, r) => x + r.poang, 0) / rs.length) : 0,
+        basta_runda: Math.max(0, ...rs.map(r => r.poang)), flest_ord: Math.max(0, ...rs.map(r => r.antal_ord)), langsta_ord: rs.map(r => r.langsta_ord).filter(Boolean).sort((x, y) => y.length - x.length)[0] || null } }));
+    if (path === 'v_runda') { let rs = db.runda.map(vr); const sid = u.searchParams.get('spelare_id'), pl = u.searchParams.get('plan');
+      if (sid) rs = rs.filter(r => r.spelare_id === +sid.slice(3)); if (pl) rs = rs.filter(r => r.plan === +pl.slice(3)); if (u.searchParams.get('klar')) rs = rs.filter(r => r.klar);
+      return ok(rs.sort((x, y) => y.poang - x.poang)) }
+    return bad('okänd väg ' + path);
+  };
+})();
+</script>
+</head>
+<body>
+<header><div class="in"><h1>Ordgruvan</h1><small id="who"></small></div></header>
+<main id="m"></main>
+<script type="module">
+// Hämta index.html:s brödtext så att attrappen alltid har samma uppmärkning som appen
+const html = await (await fetch('index.html')).text();
+document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML.replace(/<script[^>]*><\/script>/, '');
+await import('./app.js?t=' + Date.now());
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Ordgruvan
+
+Svenskt ordspel för familjen: dra fingret över 4×4 bokstäver och hitta så många ord du kan på 2 minuter.
+
+- Ord med minst 4 bokstäver, rutorna måste sitta bredvid varandra (även diagonalt), varje ruta en gång per ord.
+- Poäng: 4 bokstäver 1, 5 → 2, 6 → 4, 7 → 7, 8 → 11, 9 → 16 … Ord genom guldrutan ger dubbelt.
+- 10 000 färdiga planer (minst 40 ord och ett ord på minst 7 bokstäver var). Alla spelar dem i samma ordning, ingen får samma plan två gånger.
+- Topplista: totalpoäng, snitt, bästa runda, flest ord, längsta ord, och alla resultat per plan.
+
+## Delar
+
+| Del | Var |
+| --- | --- |
+| App | `index.html`, `app.js`, `style.css` – statisk sida på GitHub Pages |
+| Planer | `data/planer.json` – `[bokstäver, guldrutans index]` per plan, plan 1 först |
+| Ordlista | `data/ordlista.txt` – alla ord som finns på någon plan |
+| Databas | schemat `ordgruvan` i Supabase-projektet `tht`, SQL i `supabase/` |
+| Attrapp | `tests/attrapp.html` – appen mot en låtsasdatabas i minnet |
+
+## Bygga ordlista och planer
+
+Källor: LibreOffice svenska ordlista (`sv_SE.dic`/`.aff`, LGPL) och frekvenslistan `sv_full.txt` från hermitdave/FrequencyWords (CC BY-SA 4.0).
+
+```
+python3 verktyg/expandera.py sv_SE.aff sv_SE.dic ord_alla.txt sv_full.txt
+python3 verktyg/planer.py ord_alla.txt 10000 data/planer.json data/ordlista.txt
+```
+
+Planerna är deterministiska (samma frö per plannummer), men ändras ordlistan ändras planerna.
