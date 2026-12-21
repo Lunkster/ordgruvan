@@ -97,3 +97,12 @@ label{display:grid;gap:4px;font-weight:600}
 .leg i{display:inline-block;vertical-align:middle;margin-right:6px}
 .leg i.pt{width:9px;height:9px;border-radius:50%;background:var(--mute);opacity:.7}
 .leg i.ma{width:20px;height:3px;background:var(--sel);border-radius:2px}
+
+/* v0.3.0: spelplanen i resultatvyn */
+.rgrid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;background:var(--band);border-radius:16px;max-width:320px;margin:auto}
+.rgrid .c{aspect-ratio:1;display:grid;place-items:center;background:var(--tile);color:var(--tileink);border-radius:10px;font:30px "Archivo Black";text-transform:uppercase}
+.rgrid .c.g{background:var(--gold);color:#22180f}
+.rgrid .c.on{background:var(--ink);color:var(--bg)}
+.rgrid .c.g.on{background:#7a5200;color:#fff}
+.rgrid svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chip[data-w]{cursor:pointer}

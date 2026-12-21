@@ -2,7 +2,7 @@
 const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet ligger i databasen
 const SCHEMA = 'ordgruvan';
-const VER = '0.2.0';
+const VER = '0.3.0';
 const SECS = 180;
 
 const $ = id => document.getElementById(id);
@@ -310,12 +310,41 @@ function showResult(g) {
   $('rBarTxt').textContent = `Du hittade ${pct} % av orden. Planens maxpoäng är ${tal(max)}.`;
   $('rMineH').textContent = `Dina ord (${g.found.length})`;
   $('rMine').innerHTML = g.found.length ? g.found.slice().sort((a, b) => b.p - a.p || a.w.localeCompare(b.w, 'sv'))
-    .map(f => `<span class="chip${f.g ? ' g' : ''}">${esc(f.w)}<i>${f.p}</i></span>`).join('') : '<span class="mute">Inga ord den här gången.</span>';
+    .map(f => `<span class="chip${f.g ? ' g' : ''}" data-w="${esc(f.w)}">${esc(f.w)}<i>${f.p}</i></span>`).join('') : '<span class="mute">Inga ord den här gången.</span>';
   const missed = [...all].filter(([w]) => !myWords.has(w)).sort((a, b) => pts(b[0], b[1]) - pts(a[0], a[1]) || a[0].localeCompare(b[0], 'sv'));
-  $('rMissed').innerHTML = missed.slice(0, 40).map(([w, gg]) => `<span class="chip miss${gg ? ' g' : ''}">${esc(w)}<i>${pts(w, gg)}</i></span>`).join('');
+  $('rMissed').innerHTML = missed.slice(0, 40).map(([w, gg]) => `<span class="chip miss${gg ? ' g' : ''}" data-w="${esc(w)}">${esc(w)}<i>${pts(w, gg)}</i></span>`).join('');
   $('rMissedMore').textContent = missed.length > 40 ? `…och ${missed.length - 40} ord till.` : '';
   $('rOthers').innerHTML = '<li class="mute">Hämtar…</li>';
+  RB = { letters: [...letters], gold };
+  $('rGrid').innerHTML = RB.letters.map((c, i) => `<div class="c${i === gold ? ' g' : ''}">${esc(c)}</div>`).join('') + '<svg></svg>';
+  $('rWord').textContent = 'Tryck på ett ord för att se var det ligger.';
 }
+// spelplanen i resultatvyn: tryck på ett ord så visas vägen (genom guldrutan om ordet är ett guldord)
+let RB = null;
+function findPath(w, wantGold) {
+  const L = RB.letters; let best = null;
+  const dfs = (i, k, path) => {
+    if (L[i] !== w[k]) return false;
+    path = [...path, i];
+    if (k === w.length - 1) { if (!best || (!best.includes(RB.gold) && path.includes(RB.gold))) best = path; return wantGold ? path.includes(RB.gold) : true }
+    for (const j of NB[i]) if (!path.includes(j) && dfs(j, k + 1, path)) return true;
+    return false;
+  };
+  for (let i = 0; i < 16; i++) if (dfs(i, 0, [])) break;
+  return best;
+}
+function showPath(w, wantGold) {
+  const p = findPath(w, wantGold) || [];
+  const grid = $('rGrid'), cells = [...grid.querySelectorAll('.c')], r = grid.getBoundingClientRect();
+  cells.forEach((c, i) => c.classList.toggle('on', p.includes(i)));
+  const xy = p.map(i => { const b = cells[i].getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2] });
+  const svg = grid.querySelector('svg');
+  svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+  svg.innerHTML = xy.length > 1 ? `<polyline points="${xy.map(q => q.join(',')).join(' ')}" fill="none" stroke="var(--sel)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><circle cx="${xy[0][0]}" cy="${xy[0][1]}" r="9" fill="var(--sel)" opacity=".8"/>` : '';
+  $('rWord').textContent = `${w.toUpperCase()} · ${pts(w, wantGold)} poäng`;
+  grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('result').addEventListener('click', e => { const c = e.target.closest('.chip[data-w]'); if (c) showPath(c.dataset.w, c.classList.contains('g')) });
 async function renderOthers(n) {
   let rows = [];
   try { rows = await api(`v_runda?select=spelare_id,namn,poang,antal_ord,langsta_ord&plan=eq.${n}&klar=is.true&order=poang.desc`) }
