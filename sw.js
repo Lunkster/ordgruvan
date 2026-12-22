@@ -1,7 +1,7 @@
 // Ordgruvan service worker: gör appen installerbar och startbar utan nät.
 // Sidan och oversionerade filer hämtas från nätet först (så nya versioner syns direkt); filer med ?v=, ikoner och typsnitt från cachen.
 // Anrop till Supabase går alltid direkt till nätet.
-const CACHE = 'ordgruvan-0.5.0';
+const CACHE = 'ordgruvan-0.5.1';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']))) });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

@@ -1,6 +1,6 @@
 # Ordgruvan
 
-Svenskt ordspel för familjen: dra fingret över 4×4 bokstäver och hitta så många ord du kan på 5 minuter.
+Svenskt ordspel för familjen: dra fingret över 4×4 bokstäver och hitta så många ord du kan på 4 minuter.
 
 - Ord med minst 4 bokstäver, rutorna måste sitta bredvid varandra (även diagonalt), varje ruta en gång per ord.
 - Poäng: 4 bokstäver 1, 5 → 2, 6 → 4, 7 → 7, 8 → 11, 9 → 16 … Ord genom guldrutan ger dubbelt.

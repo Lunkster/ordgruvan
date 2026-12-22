@@ -2,8 +2,8 @@
 const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet ligger i databasen
 const SCHEMA = 'ordgruvan';
-const VER = '0.5.0';
-const SECS = 300;
+const VER = '0.5.1';
+const SECS = 240;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

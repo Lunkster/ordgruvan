@@ -36,7 +36,7 @@ erDiagram
 | `ny_spelare(namn, pin)` | anon | Skapar spelare, PIN fyra siffror |
 | `kolla_pin(spelare, pin)` | anon | Sant om PIN stämmer |
 | `starta_runda(spelare, pin, plan)` | anon | Skapar rundan – fel om planen redan är spelad |
-| `spara_runda(spelare, pin, plan, ord, guldord, klar)` | anon | Sparar orden. Tar emot fram till 315 s efter start (speltid 300 s), därefter stängs rundan |
+| `spara_runda(spelare, pin, plan, ord, guldord, klar)` | anon | Sparar orden. Tar emot fram till 255 s efter start (speltid 240 s), därefter stängs rundan |
 
 ## Behörighet
 
