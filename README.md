@@ -15,6 +15,7 @@ Svenskt ordspel för familjen: dra fingret över 4×4 bokstäver och hitta så m
 | Planer | `data/planer.json` – `[bokstäver, guldrutans index]` per plan, plan 1 först |
 | Ordlista | `data/ordlista.txt` – alla ord som finns på någon plan |
 | Databas | schemat `ordgruvan` i Supabase-projektet `tht`, SQL i `supabase/` |
+| App | `manifest.webmanifest`, `sw.js`, `ikoner/` – installerbar som app (PWA), startar utan nät |
 | Attrapp | `tests/attrapp.html` – appen mot en låtsasdatabas i minnet |
 
 ## Bygga ordlista och planer

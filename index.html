@@ -4,9 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ordgruvan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d9482b">
+<link rel="icon" href="ikoner/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="ikoner/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ordgruvan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.4.1">
+<link rel="stylesheet" href="style.css?v=0.5.0">
 </head>
 <body>
 <header><div class="in"><h1>Ordgruvan</h1><small id="who"></small></div></header>
@@ -33,7 +41,8 @@
       <div class="big" id="nextTitle">Plan 1</div>
       <div class="mini" id="mini"></div>
       <p class="mute" style="margin:0">Dra fingret mellan bokstäver som sitter bredvid varandra, även diagonalt. Varje ruta kan bara användas en gång per ord. Orden måste ha minst 4 bokstäver: 4 bokstäver ger 1 poäng, 5 ger 2, 6 ger 4, 7 ger 7, 8 ger 11 och så vidare. Ord som går genom <b style="color:var(--goldd)">guldrutan</b> ger dubbelt. Du har 5 minuter på dig. Rundan börjar när du trycker på Starta.</p>
-      <div class="row"><button id="play" disabled>Spela plan 1</button><button class="alt" id="byt">Byt spelare</button></div>
+      <div class="row"><button id="play" disabled>Spela plan 1</button><button class="alt" id="byt">Byt spelare</button><button class="alt hide" id="install">Installera appen</button></div>
+      <p class="mute hide" id="iosHint" style="margin:0;font-size:14px">Spela som app: tryck på Dela-knappen i Safari och välj <b>Lägg till på hemskärmen</b>.</p>
       <p class="err" id="startErr"></p>
       <p class="mute" id="loadMsg" style="margin:0;font-size:14px">Laddar ordlistan…</p>
     </div>
@@ -77,8 +86,8 @@
     <div class="card"><h2 id="rMineH">Dina ord</h2><div id="rMine" class="row" style="gap:6px"></div></div>
     <div class="card"><h2 id="rMissedH">Ord du missade</h2><div id="rMissed" class="row" style="gap:6px"></div><p class="mute" id="rMissedMore" style="font-size:14px"></p></div>
   </section>
-  <div class="ver">Ordgruvan v0.4.1</div>
+  <div class="ver">Ordgruvan v0.5.0</div>
 </main>
-<script type="module" src="app.js?v=0.4.1"></script>
+<script type="module" src="app.js?v=0.5.0"></script>
 </body>
 </html>

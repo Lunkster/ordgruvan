@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>body{background:#888;display:flex;gap:10px;flex-wrap:wrap;align-items:start}</style></head><body>
+<script>
+// Ordgruvans ikon: korall bakgrund, 2x2 brickor O R / D G, G på guldbricka
+function draw(size, bleed) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
+  const r = bleed ? 0 : size * 0.22;
+  x.fillStyle = '#d9482b'; x.beginPath(); x.roundRect(0, 0, size, size, r); x.fill();
+  const g = size * (bleed ? 0.56 : 0.70), t = g * 0.47, gap = g - 2 * t, o = (size - g) / 2;
+  const L = [['O', 0], ['R', 0], ['D', 0], ['G', 1]];
+  L.forEach(([ch, gold], i) => {
+    const tx = o + (i % 2) * (t + gap), ty = o + (i >> 1) * (t + gap);
+    x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.roundRect(tx, ty + t * 0.06, t, t, t * 0.18); x.fill();
+    x.fillStyle = gold ? '#f5b417' : '#fbf5ec'; x.beginPath(); x.roundRect(tx, ty, t, t, t * 0.18); x.fill();
+    x.fillStyle = '#22180f'; x.font = `${Math.round(t * 0.62)}px "Archivo Black"`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(ch, tx + t / 2, ty + t * 0.54);
+  });
+  return c;
+}
+window.make = async () => {
+  await document.fonts.load('40px "Archivo Black"');
+  const jobs = [['icon-512.png', 512, 0], ['icon-192.png', 192, 0], ['icon-maskable-512.png', 512, 1], ['apple-touch-icon.png', 180, 1], ['favicon-32.png', 32, 0]];
+  for (const [n, s, b] of jobs) {
+    const c = draw(s, b); document.body.appendChild(c);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await fetch('/' + n, { method: 'POST', body: blob });
+  }
+  return 'klart';
+};
+</script></body></html>

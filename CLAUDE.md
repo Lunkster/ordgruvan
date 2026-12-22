@@ -9,5 +9,6 @@
 - Anrop mot PostgREST kräver `Accept-Profile: ordgruvan` och `Content-Profile: ordgruvan`.
 - Spelplaner och ordlista byggs med `verktyg/` (se README). Ändras planerna ändras spelen som redan spelats – gör det inte efter start utan att fråga.
 - Speltiden är 300 s (`SECS` i `app.js`); servern godtar ord fram till 315 s (`spara_runda` och `v_runda`). Ändra på båda ställena.
-- Versionsnummer i `index.html` (`?v=`), `VER` i `app.js` och sidfoten ändras vid varje release.
+- Versionsnummer i `index.html` (`?v=`), `VER` i `app.js`, sidfoten och `CACHE` i `sw.js` ändras vid varje release.
+- PWA (v0.5.0): `manifest.webmanifest`, `sw.js` och ikonerna i `ikoner/` (ritade med `verktyg/ikon.html`). Allt med `?v=` cachas för alltid, så filer som laddas utan `?v=` (förutom sidan själv) ska inte ändras utan versionsbyte.
 - Testa med `tests/attrapp.html` (fångar alla Supabase-anrop, rör aldrig databasen) före commit.

@@ -1,0 +1,17 @@
+{
+  "name": "Ordgruvan",
+  "short_name": "Ordgruvan",
+  "description": "Ordspel för familjen: hitta ord på 4×4 bokstäver.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#d9482b",
+  "theme_color": "#d9482b",
+  "icons": [
+    { "src": "ikoner/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikoner/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikoner/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

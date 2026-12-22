@@ -2,7 +2,7 @@
 const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet ligger i databasen
 const SCHEMA = 'ordgruvan';
-const VER = '0.4.1';
+const VER = '0.5.0';
 const SECS = 300;
 
 const $ = id => document.getElementById(id);
@@ -360,6 +360,16 @@ async function renderOthers(n) {
 $('play').onclick = () => ready();
 $('again').onclick = () => ready();
 $('home').onclick = () => { show('start'); renderStart() };
+
+/* ---------- installera som app ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').classList.remove('hide') });
+addEventListener('appinstalled', () => { installEvt = null; $('install').classList.add('hide') });
+$('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('install').classList.add('hide') };
+// iPhone/iPad har ingen installationsknapp – visa hur man gör i Safari
+if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) $('iosHint').classList.remove('hide');
 
 /* ---------- start ---------- */
 loadData().then(() => { if (me && !G) enter() }).catch(() => { $('loadMsg').textContent = 'Kunde inte ladda ordlistan. Ladda om sidan.' });
