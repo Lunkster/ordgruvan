@@ -8,6 +8,6 @@
 - Ingen inloggning: spelare + fyrsiffrig PIN (bcrypt-hash i `spelare.pin_hash`, anon får inte läsa kolumnen). All skrivning via funktionerna `ny_spelare`, `starta_runda`, `spara_runda`.
 - Anrop mot PostgREST kräver `Accept-Profile: ordgruvan` och `Content-Profile: ordgruvan`.
 - Spelplaner och ordlista byggs med `verktyg/` (se README). Ändras planerna ändras spelen som redan spelats – gör det inte efter start utan att fråga.
-- Speltiden är 180 s (`SECS` i `app.js`); servern godtar ord fram till 195 s (`spara_runda` och `v_runda`). Ändra på båda ställena.
+- Speltiden är 300 s (`SECS` i `app.js`); servern godtar ord fram till 315 s (`spara_runda` och `v_runda`). Ändra på båda ställena.
 - Versionsnummer i `index.html` (`?v=`), `VER` i `app.js` och sidfoten ändras vid varje release.
 - Testa med `tests/attrapp.html` (fångar alla Supabase-anrop, rör aldrig databasen) före commit.

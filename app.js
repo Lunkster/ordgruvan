@@ -2,8 +2,8 @@
 const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet ligger i databasen
 const SCHEMA = 'ordgruvan';
-const VER = '0.3.0';
-const SECS = 180;
+const VER = '0.4.0';
+const SECS = 300;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -311,9 +311,12 @@ function showResult(g) {
   $('rMineH').textContent = `Dina ord (${g.found.length})`;
   $('rMine').innerHTML = g.found.length ? g.found.slice().sort((a, b) => b.p - a.p || a.w.localeCompare(b.w, 'sv'))
     .map(f => `<span class="chip${f.g ? ' g' : ''}" data-w="${esc(f.w)}">${esc(f.w)}<i>${f.p}</i></span>`).join('') : '<span class="mute">Inga ord den här gången.</span>';
-  const missed = [...all].filter(([w]) => !myWords.has(w)).sort((a, b) => pts(b[0], b[1]) - pts(a[0], a[1]) || a[0].localeCompare(b[0], 'sv'));
-  $('rMissed').innerHTML = missed.slice(0, 40).map(([w, gg]) => `<span class="chip miss${gg ? ' g' : ''}" data-w="${esc(w)}">${esc(w)}<i>${pts(w, gg)}</i></span>`).join('');
-  $('rMissedMore').textContent = missed.length > 40 ? `…och ${missed.length - 40} ord till.` : '';
+  // missade ord visas bara från 5 bokstäver; fyrbokstavsorden räknas men listas inte
+  const missed = [...all].filter(([w]) => !myWords.has(w) && w.length >= 5).sort((a, b) => pts(b[0], b[1]) - pts(a[0], a[1]) || a[0].localeCompare(b[0], 'sv'));
+  $('rMissed').innerHTML = missed.map(([w, gg]) => `<span class="chip miss${gg ? ' g' : ''}" data-w="${esc(w)}">${esc(w)}<i>${pts(w, gg)}</i></span>`).join('');
+  const m4 = [...all].filter(([w]) => !myWords.has(w) && w.length === 4).length;
+  $('rMissedH').textContent = `Ord du missade (${missed.length})`;
+  $('rMissedMore').textContent = (missed.length ? '' : 'Du missade inga ord med 5 bokstäver eller fler. ') + (m4 ? `Dessutom ${m4} ord med 4 bokstäver, som inte visas.` : '');
   $('rOthers').innerHTML = '<li class="mute">Hämtar…</li>';
   RB = { letters: [...letters], gold };
   $('rGrid').innerHTML = RB.letters.map((c, i) => `<div class="c${i === gold ? ' g' : ''}">${esc(c)}</div>`).join('') + '<svg></svg>';

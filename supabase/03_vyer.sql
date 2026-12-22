@@ -1,9 +1,9 @@
 -- En rad per spelad runda. En runda som aldrig avslutades räknas som klar när tiden gått ut.
 create or replace view ordgruvan.v_runda with (security_invoker = true) as
 select r.spelare_id, s.namn, r.plan, r.startad,
-       coalesce(r.avslutad, case when now() > r.startad + interval '195 seconds'
-                                 then r.startad + interval '180 seconds' end) as avslutad,
-       (r.avslutad is not null or now() > r.startad + interval '195 seconds') as klar,
+       coalesce(r.avslutad, case when now() > r.startad + interval '315 seconds'
+                                 then r.startad + interval '300 seconds' end) as avslutad,
+       (r.avslutad is not null or now() > r.startad + interval '315 seconds') as klar,
        cardinality(r.ord) as antal_ord,
        coalesce((select sum(ordgruvan.ordpoang(o, o = any(r.guldord))) from unnest(r.ord) o), 0)::int as poang,
        (select o from unnest(r.ord) o order by char_length(o) desc, o limit 1) as langsta_ord,

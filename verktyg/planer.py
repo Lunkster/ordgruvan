@@ -7,6 +7,11 @@ for w in words:
     for k in range(1, len(w)): PRE.add(w[:k])
 # Swedish letter weights (roughly text frequency, rare letters trimmed)
 W = dict(a=9.4,b=1.5,d=4.5,e=10.1,f=2.0,g=2.9,h=2.1,i=5.8,j=0.6,k=3.1,l=5.3,m=3.5,n=8.5,o=4.5,p=1.8,r=8.4,s=6.6,t=7.7,u=1.9,v=2.4,y=0.7,å=1.3,ä=1.8,ö=1.3,c=0.3,x=0.15)
+# v0.4.0: bokstäver med höga poäng i svenska Wordfeud väljs mer sällan (Henrik: för många dubbla ö, h, f, ä)
+WF = dict(a=1,b=4,c=10,d=1,e=1,f=3,g=2,h=2,i=1,j=7,k=2,l=1,m=2,n=1,o=2,p=4,r=1,s=1,t=1,u=4,v=3,x=8,y=7,å=4,ä=3,ö=4)
+VIKT = {1: 1.0, 2: 0.8, 3: 0.5, 4: 0.45, 7: 0.25, 8: 0.2, 10: 0.2}
+W = {c: w * VIKT[WF[c]] for c, w in W.items()}
+HARD = set(c for c in WF if WF[c] >= 3) | {'h'}   # svåra: högst en av varje, högst tre per plan
 LET, WT = list(W), list(W.values())
 VOW = set('aeiouyåäö')
 NB = [[j for j in range(16) if j != i and abs(j//4-i//4) <= 1 and abs(j%4-i%4) <= 1] for i in range(16)]
@@ -42,6 +47,8 @@ def make(seed):
         if not 5 <= v <= 7: continue
         if any(b.count(c) > (3 if c in 'ae' else 2) for c in set(b)): continue
         if b.count('c') + b.count('x') + b.count('j') + b.count('y') > 1: continue
+        if any(b.count(c) > 1 for c in HARD) or sum(c in HARD for c in b) > 3: continue
+        if any(b.count(c) > 2 for c in 'gkmo'): continue
         if not arrange(b, r): continue
         f = solve(b)
         if len(f) < 40 or max(map(len, f)) < 7: continue
