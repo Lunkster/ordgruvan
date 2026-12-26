@@ -1,0 +1,31 @@
+[
+ {
+  "datum": "2026-12-26",
+  "punkter": [
+   "Tryck på ett namn i topplistan för att se personens sida: statistik, en graf över utvecklingen och alla spelade planer. Tryck på en plan för att se bansidan med allas resultat, orden de hittade och ord som ingen hittade. Planens bokstäver och ord visas bara om du själv har spelat den. Efter en runda kommer du dit med knappen Bansidan, och din egen sida når du genom att trycka på ditt namn högst upp. (v0.6.0)",
+   "Nytt i-tecken högst upp till höger: där ser du vad som är nytt i Ordgruvan. En gul prick betyder att det finns något du inte har läst. (v0.6.0)",
+   "På iPhone zoomar sidan inte längre in när du trycker två gånger snabbt på en bokstav. (v0.6.0)"
+  ]
+ },
+ {
+  "datum": "2026-12-22",
+  "punkter": [
+   "Varje runda är nu fyra minuter. (v0.5.1)",
+   "Ordgruvan går att installera som app med egen ikon. På Android: tryck på Installera appen på startsidan (eller Installera app i Chromes meny). På iPhone: tryck på Dela i Safari och välj Lägg till på hemskärmen. (v0.5.0)",
+   "Nu har du fem minuter per plan. Planerna är nya och lättare: svåra bokstäver som Ö, Ä, H och F förekommer högst en gång per plan och högst tre svåra bokstäver per plan, så det finns fler ord att hitta. All statistik är nollställd igen, så alla börjar om från plan 1. Bland de missade orden visas nu bara ord med 5 bokstäver eller fler, högst 40 med de som ger mest poäng först. (v0.4.0, v0.4.1)"
+  ]
+ },
+ {
+  "datum": "2026-12-21",
+  "punkter": [
+   "Efter rundan ser du planen du just spelade. Tryck på ett av dina ord eller ett missat ord så visas var det ligger på planen. (v0.3.0)"
+  ]
+ },
+ {
+  "datum": "2026-12-20",
+  "punkter": [
+   "Nu har du tre minuter per plan, och nästa plan börjar inte förrän du trycker på Starta mitt på rutan – bokstäverna syns först då. Telefonen vibrerar kort när du hittar ett ord (dubbelt för guldord; fungerar inte på iPhone). Under Din utveckling på startsidan ser du en graf med dina poäng för varje plan och en linje med snittet av de senaste fem. Planerna är nya och bättre blandade, så vokaler och konsonanter inte klumpar ihop sig. All statistik är nollställd, så alla börjar om från plan 1. (v0.2.0)",
+   "Ordgruvan finns! Välj ditt namn och en egen PIN med fyra siffror, så kan du spela på flera enheter. Dra fingret mellan bokstäver som sitter bredvid varandra (även diagonalt) och hitta ord med minst 4 bokstäver på två minuter. Längre ord ger mycket mer poäng, och ord genom guldrutan ger dubbelt. Alla spelar planerna i samma ordning, så efter varje runda ser du hur de andra gick på samma plan och vilka ord du missade. Topplistan visar totalpoäng, snitt, bästa runda, flest ord och längsta ord. (v0.1.0)"
+  ]
+ }
+]

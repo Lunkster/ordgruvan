@@ -88,11 +88,11 @@ label{display:grid;gap:4px;font-weight:600}
 .go .err{background:var(--card);border-radius:8px;padding:4px 8px;margin:0;max-width:240px;text-align:center}
 .go .err:empty{display:none}
 .go .alt{background:var(--card)}
-#chart svg{width:100%;height:auto;display:block;font:12px Inter,sans-serif}
-#chart text{fill:var(--mute)}
-#chart .gl{stroke:var(--edge);stroke-width:1}
-#chart circle.pt{fill:var(--mute);opacity:.7}
-#chart .ma{fill:none;stroke:var(--sel);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#chart svg,.chart svg{width:100%;height:auto;display:block;font:12px Inter,sans-serif}
+#chart text,.chart text{fill:var(--mute)}
+#chart .gl,.chart .gl{stroke:var(--edge);stroke-width:1}
+#chart circle.pt,.chart circle.pt{fill:var(--mute);opacity:.7}
+#chart .ma,.chart .ma{fill:none;stroke:var(--sel);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .leg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
 .leg i{display:inline-block;vertical-align:middle;margin-right:6px}
 .leg i.pt{width:9px;height:9px;border-radius:50%;background:var(--mute);opacity:.7}
@@ -106,3 +106,24 @@ label{display:grid;gap:4px;font-weight:600}
 .rgrid .c.g.on{background:#7a5200;color:#fff}
 .rgrid svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .chip[data-w]{cursor:pointer}
+
+/* v0.6.0: ingen dubbeltryckszoom, nyheter, spelar- och bansidor */
+html{touch-action:manipulation}
+header a.home{color:inherit;text-decoration:none}
+.lnk{cursor:pointer}
+header small.lnk{text-decoration:underline;text-underline-offset:3px}
+.info{position:relative;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.7);font:700 18px Georgia,serif;font-style:italic;flex:none}
+.info.new::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--gold);border:2px solid var(--band)}
+#news h3{font:15px "Archivo Black";margin:16px 0 4px}
+#news ul{margin:0;padding-left:20px;display:grid;gap:6px}
+#news{max-height:80vh;overflow:auto}
+.rword{text-align:center;margin:10px 0 0;font-weight:600}
+#person,#plan{display:grid;gap:16px;max-width:760px;margin:auto}
+ol.lb li.lnk:hover,ol.lb .lbrow.lnk:hover{background:var(--tile)}
+ol.lb li.col{display:block}
+ol.lb .lbrow{display:flex;align-items:center;gap:10px}
+ol.lb li.col:first-child .rk{color:var(--goldd)}
+ol.lb details{margin:8px 0 0 38px}
+ol.lb summary{cursor:pointer;color:var(--mute);font-size:14px}
+.stats div{min-width:0}
+.stats .w b{font-size:clamp(16px,4.5vw,22px);overflow-wrap:anywhere;line-height:1.15}

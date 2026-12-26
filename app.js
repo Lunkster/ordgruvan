@@ -2,7 +2,7 @@
 const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet ligger i databasen
 const SCHEMA = 'ordgruvan';
-const VER = '0.5.1';
+const VER = '0.6.0';
 const SECS = 240;
 
 const $ = id => document.getElementById(id);
@@ -66,7 +66,8 @@ function allWords(letters, gold) {
 }
 
 /* ---------- vyer ---------- */
-function show(id) { for (const s of ['login', 'start', 'game', 'result']) $(s).classList.toggle('hide', s !== id); window.scrollTo(0, 0) }
+const VIEWS = ['login', 'start', 'game', 'result', 'person', 'plan'];
+function show(id) { for (const s of VIEWS) $(s).classList.toggle('hide', s !== id); window.scrollTo(0, 0) }
 
 async function refresh() {
   const [t, m] = await Promise.all([
@@ -81,7 +82,7 @@ const nextBoard = () => { const p = played(); let n = 1; while (p.has(n)) n++; r
 const TABS = [['totalpoang', 'Totalpoäng'], ['snitt', 'Snitt per plan'], ['basta_runda', 'Bästa runda'], ['flest_ord', 'Flest ord'], ['langsta_ord', 'Längsta ord']];
 function renderStart() {
   if (!me) return;
-  $('who').textContent = 'Spelar som ' + me.namn;
+  $('who').textContent = 'Spelar som ' + me.namn; $('who').dataset.href = '#spelare/' + me.id;
   const n = nextBoard();
   $('nextTitle').textContent = 'Plan ' + tal(n);
   $('play').textContent = 'Spela plan ' + tal(n);
@@ -93,22 +94,21 @@ function renderStart() {
   }
   const s = top.find(r => r.spelare_id === me.id) || {};
   $('myStats').innerHTML = [['Spelade planer', s.planer || 0], ['Totalpoäng', s.totalpoang || 0], ['Snitt', s.snitt || 0], ['Bästa runda', s.basta_runda || 0], ['Flest ord', s.flest_ord || 0]]
-    .map(([k, v]) => `<div><b>${tal(v)}</b><span>${k}</span></div>`).join('') + `<div><b>${esc((s.langsta_ord || '–').toUpperCase())}</b><span>Längsta ord</span></div>`;
+    .map(([k, v]) => `<div><b>${tal(v)}</b><span>${k}</span></div>`).join('') + `<div class="w"><b>${esc((s.langsta_ord || '–').toUpperCase())}</b><span>Längsta ord</span></div>`;
   renderChart();
   $('tabs').innerHTML = TABS.map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === lbTab}">${t}</button>`).join('');
   const rows = top.filter(r => r.planer > 0);
   const k = lbTab;
   rows.sort(k === 'langsta_ord' ? (a, b) => (b.langsta_ord || '').length - (a.langsta_ord || '').length : (a, b) => b[k] - a[k]);
   const val = r => k === 'langsta_ord' ? `${esc((r.langsta_ord || '').toUpperCase())}<small>${(r.langsta_ord || '').length} bokstäver</small>` : `${tal(r[k])}<small>${tal(r.planer)} ${r.planer === 1 ? "plan" : "planer"}</small>`;
-  $('lb').innerHTML = rows.length ? rows.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(r.namn)}</span><span class="v">${val(r)}</span></li>`).join('')
+  $('lb').innerHTML = rows.length ? rows.map((r, i) => `<li class="lnk" data-href="#spelare/${r.spelare_id}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.namn)}</span><span class="v">${val(r)}</span></li>`).join('')
     : '<li class="mute">Ingen har spelat än. Bli först!</li>';
 }
 // Utvecklingen: en punkt per spelad plan (i den ordning de spelades) och glidande medel över de senaste MA planerna
 const MA = 5;
-function renderChart() {
-  const r = mine.filter(x => x.klar).sort((a, b) => a.startad < b.startad ? -1 : 1).map(x => x.poang);
-  const el = $('chart');
-  if (r.length < 2) { el.innerHTML = `<p class="mute" style="margin:0">Grafen visas när du har spelat minst två planer.</p>`; return }
+function renderChart(el = $('chart'), rounds = mine) {
+  const r = rounds.filter(x => x.klar).sort((a, b) => a.startad < b.startad ? -1 : 1).map(x => x.poang);
+  if (r.length < 2) { el.innerHTML = `<p class="mute" style="margin:0">Grafen visas efter minst två spelade planer.</p>`; return }
   const avg = r.map((_, i) => { const w = r.slice(Math.max(0, i - MA + 1), i + 1); return w.reduce((a, b) => a + b, 0) / w.length });
   const W = 640, H = 220, L = 34, R = 10, T = 10, B = 26;
   const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => Math.max(...r) / s <= 5) || 1000;
@@ -167,8 +167,9 @@ async function enter() {
   const open = mine.find(r => !r.klar);
   if (open && BOARDS) {
     const endAt = new Date(open.startad).getTime() + SECS * 1000;
-    if (endAt - Date.now() > 3000) startGame({ n: open.plan, endAt, ord: open.ord, guldord: open.guldord });
+    if (endAt - Date.now() > 3000) return startGame({ n: open.plan, endAt, ord: open.ord, guldord: open.guldord });
   }
+  route();   // direktlänk till en spelar- eller bansida
 }
 
 /* ---------- spelet ---------- */
@@ -319,47 +320,141 @@ function showResult(g) {
   // högst 40 visas, de som ger mest poäng först
   $('rMissedMore').textContent = [missed.length ? '' : 'Du missade inga ord med 5 bokstäver eller fler.', missed.length > 40 ? `Här visas de 40 som ger mest poäng – ${missed.length - 40} till visas inte.` : '', m4 ? `Dessutom ${m4} ord med 4 bokstäver, som inte visas.` : ''].filter(Boolean).join(' ');
   $('rOthers').innerHTML = '<li class="mute">Hämtar…</li>';
-  RB = { letters: [...letters], gold };
-  $('rGrid').innerHTML = RB.letters.map((c, i) => `<div class="c${i === gold ? ' g' : ''}">${esc(c)}</div>`).join('') + '<svg></svg>';
+  lastPlan = g.n;
+  renderBoard($('rGrid'), letters, gold);
   $('rWord').textContent = 'Tryck på ett ord för att se var det ligger.';
 }
-// spelplanen i resultatvyn: tryck på ett ord så visas vägen (genom guldrutan om ordet är ett guldord)
-let RB = null;
-function findPath(w, wantGold) {
-  const L = RB.letters; let best = null;
+// En spelplan där man kan trycka på ord (chips med data-w i samma vy) och se vägen.
+// Guldord visas genom guldrutan om det går.
+function renderBoard(el, letters, gold) {
+  el._b = { letters: [...letters], gold };
+  el.innerHTML = el._b.letters.map((c, i) => `<div class="c${i === gold ? ' g' : ''}">${esc(c)}</div>`).join('') + '<svg></svg>';
+}
+function findPath(b, w, wantGold) {
+  let best = null;
   const dfs = (i, k, path) => {
-    if (L[i] !== w[k]) return false;
+    if (b.letters[i] !== w[k]) return false;
     path = [...path, i];
-    if (k === w.length - 1) { if (!best || (!best.includes(RB.gold) && path.includes(RB.gold))) best = path; return wantGold ? path.includes(RB.gold) : true }
+    if (k === w.length - 1) { if (!best || (!best.includes(b.gold) && path.includes(b.gold))) best = path; return wantGold ? path.includes(b.gold) : true }
     for (const j of NB[i]) if (!path.includes(j) && dfs(j, k + 1, path)) return true;
     return false;
   };
   for (let i = 0; i < 16; i++) if (dfs(i, 0, [])) break;
   return best;
 }
-function showPath(w, wantGold) {
-  const p = findPath(w, wantGold) || [];
-  const grid = $('rGrid'), cells = [...grid.querySelectorAll('.c')], r = grid.getBoundingClientRect();
+function showPath(grid, label, w, wantGold) {
+  const p = findPath(grid._b, w, wantGold) || [];
+  const cells = [...grid.querySelectorAll('.c')], r = grid.getBoundingClientRect();
   cells.forEach((c, i) => c.classList.toggle('on', p.includes(i)));
   const xy = p.map(i => { const b = cells[i].getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2] });
   const svg = grid.querySelector('svg');
   svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
   svg.innerHTML = xy.length > 1 ? `<polyline points="${xy.map(q => q.join(',')).join(' ')}" fill="none" stroke="var(--sel)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><circle cx="${xy[0][0]}" cy="${xy[0][1]}" r="9" fill="var(--sel)" opacity=".8"/>` : '';
-  $('rWord').textContent = `${w.toUpperCase()} · ${pts(w, wantGold)} poäng`;
+  if (label) label.textContent = `${w.toUpperCase()} · ${pts(w, wantGold)} poäng`;
   grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-$('result').addEventListener('click', e => { const c = e.target.closest('.chip[data-w]'); if (c) showPath(c.dataset.w, c.classList.contains('g')) });
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip[data-w]'); if (!c) return;
+  const sec = c.closest('section'), grid = sec?.querySelector('.rgrid');
+  if (grid?._b) showPath(grid, sec.querySelector('.rword'), c.dataset.w, c.classList.contains('g'));
+});
 async function renderOthers(n) {
   let rows = [];
   try { rows = await api(`v_runda?select=spelare_id,namn,poang,antal_ord,langsta_ord&plan=eq.${n}&klar=is.true&order=poang.desc`) }
   catch (e) { $('rOthers').innerHTML = `<li class="mute">Kunde inte hämta: ${esc(e.message)}</li>`; return }
-  $('rOthers').innerHTML = rows.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(r.namn)}${r.spelare_id === me.id ? ' (du)' : ''}<br><small class="mute">${r.antal_ord} ord · längst: ${esc((r.langsta_ord || '–').toUpperCase())}</small></span><span class="v">${tal(r.poang)}<small>poäng</small></span></li>`).join('')
+  $('rOthers').innerHTML = rows.map((r, i) => `<li class="lnk" data-href="#spelare/${r.spelare_id}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.namn)}${r.spelare_id === me.id ? ' (du)' : ''}<br><small class="mute">${r.antal_ord} ord · längst: ${esc((r.langsta_ord || '–').toUpperCase())}</small></span><span class="v">${tal(r.poang)}<small>poäng</small></span></li>`).join('')
     + (rows.length < 2 ? '<li class="mute">Ingen annan har spelat den här planen än. När någon gör det syns deras resultat här.</li>' : '');
 }
 
 $('play').onclick = () => ready();
 $('again').onclick = () => ready();
 $('home').onclick = () => { show('start'); renderStart() };
+$('rPlanLink').onclick = () => { if (lastPlan) location.hash = '#plan/' + lastPlan };
+
+/* ---------- spelar- och bansidor (#spelare/ID, #plan/N) ---------- */
+let lastPlan = null;
+const dag = t => t ? String(t).slice(0, 10) : '';
+document.addEventListener('click', e => { const g = e.target.closest('[data-href]'); if (g) location.hash = g.dataset.href });
+function route() {
+  if (!me) return;
+  const m = location.hash.match(/^#(spelare|plan)\/(\d+)$/);
+  if (m && !G && READY == null) return m[1] === 'spelare' ? showPerson(+m[2]) : showPlan(+m[2]);
+  if (!$('person').classList.contains('hide') || !$('plan').classList.contains('hide')) { show('start'); renderStart() }
+}
+addEventListener('hashchange', route);
+for (const b of document.querySelectorAll('.backBtn')) b.onclick = () => { location.hash = '' };
+
+async function showPerson(id) {
+  show('person');
+  const p = top.find(r => r.spelare_id === id);
+  $('pName').textContent = p ? p.namn + (id === me.id ? ' (du)' : '') : 'Spelare';
+  $('pStats').innerHTML = p ? [['Spelade planer', p.planer || 0], ['Totalpoäng', p.totalpoang || 0], ['Snitt', p.snitt || 0], ['Bästa runda', p.basta_runda || 0], ['Flest ord', p.flest_ord || 0]]
+    .map(([k, v]) => `<div><b>${tal(v)}</b><span>${k}</span></div>`).join('') + `<div class="w"><b>${esc((p.langsta_ord || '–').toUpperCase())}</b><span>Längsta ord</span></div>` : '';
+  $('pChart').innerHTML = ''; $('pList').innerHTML = '<li class="mute">Hämtar…</li>';
+  let rows;
+  try { rows = await api(`v_runda?select=plan,klar,poang,antal_ord,langsta_ord,startad&spelare_id=eq.${id}&klar=is.true&order=startad.desc`) }
+  catch (e) { $('pList').innerHTML = `<li class="mute">Kunde inte hämta: ${esc(e.message)}</li>`; return }
+  renderChart($('pChart'), rows);
+  const best = Math.max(0, ...rows.map(r => r.poang));
+  $('pListH').textContent = `Spelade planer (${rows.length})`;
+  $('pList').innerHTML = rows.length ? rows.map(r => `<li class="lnk" data-href="#plan/${r.plan}"><span class="rk">${tal(r.plan)}</span><span class="nm">Plan ${tal(r.plan)}${r.poang === best ? ' ★' : ''}<br><small class="mute">${dag(r.startad)} · ${r.antal_ord} ord · längst: ${esc((r.langsta_ord || '–').toUpperCase())}</small></span><span class="v">${tal(r.poang)}<small>poäng</small></span></li>`).join('')
+    : '<li class="mute">Inga spelade planer än.</li>';
+}
+
+async function showPlan(n) {
+  if (!BOARDS || n < 1 || n > 10000) return;
+  show('plan');
+  $('qTitle').textContent = 'Plan ' + tal(n);
+  const [letters, gold] = BOARDS[n - 1];
+  // bokstäverna och orden visas bara för den som själv har spelat planen
+  const open = mine.some(r => r.plan === n && r.klar);
+  $('qBoardCard').classList.toggle('hide', !open); $('qNone').classList.toggle('hide', !open);
+  $('qClosed').classList.toggle('hide', open);
+  $('qList').innerHTML = '<li class="mute">Hämtar…</li>';
+  let rows;
+  try { rows = await api(`v_runda?select=spelare_id,namn,poang,antal_ord,langsta_ord,ord,guldord,startad&plan=eq.${n}&klar=is.true&order=poang.desc`) }
+  catch (e) { $('qList').innerHTML = `<li class="mute">Kunde inte hämta: ${esc(e.message)}</li>`; return }
+  const all = open ? allWords([...letters], gold) : new Map();
+  const max = [...all].reduce((a, [w, gg]) => a + pts(w, gg), 0);
+  $('qSub').textContent = open ? `${all.size} möjliga ord · maxpoäng ${tal(max)} · spelad av ${rows.length}` : `Spelad av ${rows.length}`;
+  const chips = r => r.ord.map(w => [w, r.guldord.includes(w)]).sort((a, b) => pts(b[0], b[1]) - pts(a[0], a[1]) || a[0].localeCompare(b[0], 'sv'))
+    .map(([w, gg]) => `<span class="chip${gg ? ' g' : ''}" data-w="${esc(w)}">${esc(w)}<i>${pts(w, gg)}</i></span>`).join('');
+  $('qList').innerHTML = rows.length ? rows.map((r, i) => `<li class="col"><div class="lbrow lnk" data-href="#spelare/${r.spelare_id}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.namn)}${r.spelare_id === me.id ? ' (du)' : ''}<br><small class="mute">${dag(r.startad)} · ${r.antal_ord} ord · längst: ${esc((r.langsta_ord || '–').toUpperCase())}</small></span><span class="v">${tal(r.poang)}<small>poäng</small></span></div>`
+    + (open && r.ord.length ? `<details><summary>Visa orden</summary><div class="row" style="gap:6px;margin-top:8px">${chips(r)}</div></details>` : '') + '</li>').join('')
+    : '<li class="mute">Ingen har spelat planen än.</li>';
+  if (open) {
+    renderBoard($('qGrid'), letters, gold);
+    $('qWord').textContent = 'Tryck på ett ord för att se var det ligger.';
+    const anyone = new Set(rows.flatMap(r => r.ord));
+    const none = [...all].filter(([w]) => !anyone.has(w) && w.length >= 5).sort((a, b) => pts(b[0], b[1]) - pts(a[0], a[1]) || a[0].localeCompare(b[0], 'sv'));
+    $('qNoneH').textContent = `Ord ingen hittade (${none.length})`;
+    $('qNoneList').innerHTML = none.slice(0, 40).map(([w, gg]) => `<span class="chip miss${gg ? ' g' : ''}" data-w="${esc(w)}">${esc(w)}<i>${pts(w, gg)}</i></span>`).join('');
+    $('qNoneMore').textContent = none.length > 40 ? `Här visas de 40 som ger mest poäng – ${none.length - 40} till visas inte. Ord med 4 bokstäver visas inte.` : 'Ord med 4 bokstäver visas inte.';
+  }
+}
+
+/* ---------- nyheter (i-knappen) ---------- */
+const SEEN = 'ordgruvan-nytt-sett';
+let NEWS = [];
+fetch(`data/nyheter.json?v=${VER}`).then(r => r.json()).then(d => {
+  NEWS = d; const key = d[0] ? d[0].datum + '/' + d[0].punkter.length : '';
+  $('infoBtn').classList.toggle('new', !!key && localStorage.getItem(SEEN) !== key);
+  $('infoBtn')._key = key;
+}).catch(() => { });
+$('infoBtn').onclick = () => {
+  $('newsList').innerHTML = NEWS.length ? NEWS.map(d => `<h3>${esc(d.datum)}</h3><ul>${d.punkter.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`).join('') : '<p class="mute">Inga nyheter.</p>';
+  $('news').showModal();
+  try { localStorage.setItem(SEEN, $('infoBtn')._key) } catch { }
+  $('infoBtn').classList.remove('new');
+};
+$('newsClose').onclick = () => $('news').close();
+$('news').addEventListener('click', e => { if (e.target === $('news')) $('news').close() });
+
+/* ---------- iPhone: ingen zoom vid dubbeltryck ---------- */
+for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+let lastTouch = 0;
+document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouch < 350 && !e.target.closest('input,textarea,select')) e.preventDefault(); lastTouch = now }, { passive: false });
+
 
 /* ---------- installera som app ---------- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));

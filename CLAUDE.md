@@ -11,4 +11,6 @@
 - Speltiden är 240 s (`SECS` i `app.js`); servern godtar ord fram till 255 s (`spara_runda` och `v_runda`). Ändra på båda ställena.
 - Versionsnummer i `index.html` (`?v=`), `VER` i `app.js`, sidfoten och `CACHE` i `sw.js` ändras vid varje release.
 - PWA (v0.5.0): `manifest.webmanifest`, `sw.js` och ikonerna i `ikoner/` (ritade med `verktyg/ikon.html`). Allt med `?v=` cachas för alltid, så filer som laddas utan `?v=` (förutom sidan själv) ska inte ändras utan versionsbyte.
+- Nyheter (i-knappen): skriv i Obsidian `Ordgruvan - Nyheter.md`, kör sedan `python3 verktyg/nyheter.py` (bygger `data/nyheter.json`) och committa filen.
+- Spelar- och bansidor (v0.6.0) nås med `#spelare/ID` och `#plan/N`. Bansidans bokstäver och ord visas bara för den som själv har spelat planen.
 - Testa med `tests/attrapp.html` (fångar alla Supabase-anrop, rör aldrig databasen) före commit.
