@@ -14,3 +14,4 @@
 - Nyheter (i-knappen): skriv i Obsidian `Ordgruvan - Nyheter.md`, kör sedan `python3 verktyg/nyheter.py` (bygger `data/nyheter.json`) och committa filen.
 - Spelar- och bansidor (v0.6.0) nås med `#spelare/ID` och `#plan/N`. Bansidans bokstäver och ord visas bara för den som själv har spelat planen.
 - Testa med `tests/attrapp.html` (fångar alla Supabase-anrop, rör aldrig databasen) före commit.
+- Reservläge (`reserv.js`): `?reserv=1` läser från en skrivskyddad kopia om Supabase ligger nere, `?reserv=0` går tillbaka. Reservens adress får **aldrig** stå i repot – appen frågar efter den. Nya databasanrop ska gå via `hamta()` och allt som skriver ska börja med `stoppaSkrivning()`.

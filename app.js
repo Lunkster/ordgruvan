@@ -1,8 +1,8 @@
 // Ordgruvan – ordspel på 4x4 rutor. Data i schemat ordgruvan i Supabase-projektet tht.
-const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
+import { SUPABASE_URL, reserv, saknarAdress, hamta, stoppaSkrivning } from './reserv.js?v=0.6.1';
 const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet ligger i databasen
 const SCHEMA = 'ordgruvan';
-const VER = '0.6.0';
+const VER = '0.6.1';
 const SECS = 240;
 
 const $ = id => document.getElementById(id);
@@ -15,12 +15,13 @@ const NB = [...Array(16)].map((_, i) => [...Array(16).keys()].filter(j => j !== 
 
 /* ---------- Supabase ---------- */
 async function api(path) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY, Accept: 'application/json', 'Accept-Profile': SCHEMA } });
+  const r = await hamta(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY, Accept: 'application/json', 'Accept-Profile': SCHEMA } });
   if (!r.ok) throw new Error(await felText(r));
   return r.json();
 }
 async function rpc(fn, args) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+  if (fn !== 'kolla_pin') stoppaSkrivning();   // allt annat skriver
+  const r = await hamta(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', 'Content-Profile': SCHEMA, 'Accept-Profile': SCHEMA },
     body: JSON.stringify(args),
@@ -86,7 +87,7 @@ function renderStart() {
   const n = nextBoard();
   $('nextTitle').textContent = 'Plan ' + tal(n);
   $('play').textContent = 'Spela plan ' + tal(n);
-  $('play').disabled = !BOARDS || n > 10000;
+  $('play').disabled = !BOARDS || n > 10000 || reserv;
   if (BOARDS && n <= 10000) {
     const [l, y] = BOARDS[n - 1];
     // bara guldrutans plats visas – bokstäverna avslöjas när rundan startar
@@ -466,6 +467,8 @@ $('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(
 // iPhone/iPad har ingen installationsknapp – visa hur man gör i Safari
 if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) $('iosHint').classList.remove('hide');
 
-/* ---------- start ---------- */
+/* ---------- start (inte förrän reservens adress är angiven, se reserv.js) ---------- */
+if (!saknarAdress) {
 loadData().then(() => { if (me && !G) enter() }).catch(() => { $('loadMsg').textContent = 'Kunde inte ladda ordlistan. Ladda om sidan.' });
 if (me) { show('start'); renderStart(); } else showLogin();
+}
